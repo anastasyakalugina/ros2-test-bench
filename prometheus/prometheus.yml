@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  # live metrics of the running sensor node
+  - job_name: fake_sensor
+    static_configs:
+      - targets: ["sensor:8000"]
+
+  # results pushed by the pytest run
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]

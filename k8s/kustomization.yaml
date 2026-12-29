@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ros2-test-bench
+
+resources:
+  - namespace.yaml
+  - sensor.yaml
+  - pushgateway.yaml
+  - prometheus.yaml
+  - tests-job.yaml
+
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - prometheus.yml

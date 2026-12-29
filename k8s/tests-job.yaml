@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ros2-tests
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: tests
+          image: ros2-test-bench:local
+          imagePullPolicy: IfNotPresent
+          args: ["/run_tests.sh"]
+          env:
+            - name: PUSHGATEWAY_URL
+              value: pushgateway:9091

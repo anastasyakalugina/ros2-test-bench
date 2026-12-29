@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: ros2-test-bench
+    folder: ROS 2 test bench
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
