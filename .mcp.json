@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "ros2-test-bench": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "mcp_server"],
+      "env": {
+        "PROMETHEUS_URL": "http://localhost:9090"
+      }
+    }
+  }
+}
