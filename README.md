@@ -4,6 +4,8 @@ A small test bench for a ROS 2 sensor node. A pytest suite checks the node's top
 
 I built it to practise the observability side of QA automation for robotics: test results and system metrics in one place, the same way you would watch a test environment of a real robot.
 
+![Grafana dashboard after a green run: 18 tests passed, 0 failed, 10 Hz measured rate](docs/dashboard.jpg)
+
 ## What is inside
 
 | Part | What it does |

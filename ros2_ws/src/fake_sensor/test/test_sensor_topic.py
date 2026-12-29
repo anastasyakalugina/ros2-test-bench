@@ -14,7 +14,7 @@ def test_publishes_messages(run_sensor):
 
 
 def test_rate_within_tolerance(run_sensor, record_metric):
-    samples = run_sensor(rate_hz=EXPECTED_RATE_HZ)
+    samples = run_sensor()
     rate = measured_rate_hz([received for received, _, _ in samples])
     record_metric('rate_hz', rate)
     assert rate_ok(rate, EXPECTED_RATE_HZ, RATE_TOLERANCE), (
@@ -44,7 +44,7 @@ def test_rate_check_catches_degraded_sensor(run_sensor, record_metric):
 
     This tests the test: a check that passes for a broken sensor is useless.
     """
-    samples = run_sensor(rate_hz=EXPECTED_RATE_HZ, drop_rate=0.5)
+    samples = run_sensor(drop_rate=0.5)
     rate = measured_rate_hz([received for received, _, _ in samples])
     record_metric('degraded_rate_hz', rate)
     assert not rate_ok(rate, EXPECTED_RATE_HZ, RATE_TOLERANCE), (
