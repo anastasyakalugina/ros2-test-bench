@@ -1,4 +1,4 @@
-.PHONY: up test down kind kind-test kind-down mcp-install mcp-test mcp-inspect mcp-http
+.PHONY: up test down kind kind-test kind-down mcp-install mcp-test mcp-inspect mcp-http ask eval doctor
 
 # Sensor, Pushgateway, Prometheus and Grafana in Docker
 up:
@@ -39,7 +39,7 @@ mcp-install:
 	.venv/bin/pip install -r mcp_server/requirements.txt
 
 mcp-test:
-	.venv/bin/python -m pytest mcp_server/tests -q
+	.venv/bin/python -m pytest mcp_server/tests analyst/tests agent/tests -q
 
 # Opens the MCP Inspector in the browser to call tools by hand (needs Node.js)
 mcp-inspect:
@@ -48,3 +48,15 @@ mcp-inspect:
 # Remote mode; needs BENCH_API_KEY, see mcp_server/__main__.py
 mcp-http:
 	.venv/bin/python -m mcp_server --http
+
+# Ask Claude about the last run through the API; needs ANTHROPIC_API_KEY
+ask:
+	.venv/bin/python -m analyst ask "$(or $(Q),How did the last run go?)"
+
+# Score the failure classifier on the golden set; needs ANTHROPIC_API_KEY
+eval:
+	.venv/bin/python -m analyst eval
+
+# The bench doctor agent (Claude Agent SDK); needs the Claude Code CLI and a key or login
+doctor:
+	.venv/bin/python -m agent

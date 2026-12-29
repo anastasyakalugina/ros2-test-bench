@@ -96,7 +96,7 @@ The repository also ships Claude Code settings in `.claude/`:
 ### Test it
 
 ```bash
-make mcp-test      # tools, resources, prompts, progress, HTTP auth, the hook
+make mcp-test      # tools, resources, prompts, progress, HTTP auth, the hook, and the analyst below
 make mcp-inspect   # MCP Inspector in the browser (needs Node.js)
 ```
 
@@ -109,6 +109,63 @@ BENCH_API_KEY=... BENCH_HOST=0.0.0.0 BENCH_ALLOWED_HOSTS=bench.example.com make 
 ```
 
 Streamable HTTP on `/mcp`, port 8001 by default (`BENCH_PORT`). Every request needs `Authorization: Bearer <key>`; a request without it gets 401. `BENCH_ALLOWED_HOSTS` lists the server's own host names, which protects against DNS rebinding. One shared key fits here because everyone sees the same data; use OAuth if users need their own accounts.
+
+## Ask Claude through the API (analyst)
+
+`analyst/` uses the Claude API directly, without Claude Code. It is a small command line tool that shows the API features a production app needs.
+
+```bash
+export ANTHROPIC_API_KEY=...
+python -m analyst ask "Why did the last run fail?"     # or: make ask Q="..."
+python -m analyst ask "..." --deep                     # larger model
+python -m analyst classify results/history/*.xml       # label old failures in a batch
+python -m analyst tokens                               # size of the cached prompt
+python -m analyst eval                                 # score the classifier on the golden set
+```
+
+| Feature | Where | How it is used |
+| --- | --- | --- |
+| Choosing a model | `analyst/models.py` | Haiku 5.5 labels failures, Sonnet 5.6 triages with tools, Opus 5.6 only with `--deep`; each can be overridden by an environment variable |
+| Tool use | `analyst/triage.py` | three tools that read the bench (the same functions the MCP server exposes); the loop sends `tool_result` blocks back, tool errors with `is_error` |
+| Streaming | `analyst/triage.py` | the answer is printed as it arrives |
+| Prompt caching | `analyst/triage.py` | the long system prompt (limits, metric catalog, usual causes) carries `cache_control`; token usage shows cache reads and writes |
+| Context limits | `analyst/triage.py` | tool results are cut at 4,000 characters, the loop stops after 6 rounds, `max_tokens` cut-offs are flagged |
+| Structured outputs | `analyst/classify.py` | every label must match a JSON schema (`output_config.format`); `classify_one` uses `messages.parse` with a Pydantic model |
+| Message Batches | `analyst/classify.py` | one Haiku request per failed test in old JUnit reports, at half price; results are matched by `custom_id` because they come back in any order |
+| Errors and rate limits | `analyst/client.py` | the SDK retries 429, 5xx and 529 up to 4 times with backoff; what still fails becomes one sentence of advice, and a bad key is not retried |
+
+The tests run the whole tool against a fake Claude API, so they need no key, no network and cost nothing:
+
+```bash
+make mcp-test    # MCP server, hook, analyst and agent
+```
+
+### Golden-set evaluation
+
+`analyst/eval/golden.jsonl` holds 18 failures labelled by hand: 4 or 5 per label, with clear and borderline cases (21.4 ms against a 20 ms limit is flaky timing; 480 ms is a product bug). `python -m analyst eval` runs the classifier on all of them and prints accuracy, precision and recall per label, a confusion matrix and every miss. It exits with an error below 80 % accuracy, so a prompt or model change that makes the classifier worse fails like any other test.
+
+## The bench doctor (agent on the Claude Agent SDK)
+
+`agent/` is an agent that investigates a run by itself: it reads the bench through the MCP server, reads the test and sensor code, writes a Markdown report to `reports/` and returns a structured verdict.
+
+```bash
+python -m agent                     # or: make doctor
+python -m agent --allow-run         # may run the suite first
+```
+
+Exit code 0 means the run is green, 2 that it needs attention, 1 that the agent failed, so a CI job can act on it.
+
+| Guardrail | How |
+| --- | --- |
+| Only listed tools | `allowed_tools` (Read, Grep, Glob, Write, three bench tools) with permission mode `dontAsk`: anything else is refused, nobody is asked |
+| No shell | Bash is in `disallowed_tools` and a PreToolUse hook refuses it again |
+| Writes only in `reports/` | PreToolUse hook resolves the path, so `reports/../README.md` and symlinks out are refused |
+| No finishing without a report | Stop hook blocks the first attempt to stop if no new report exists |
+| Bounded run | `max_turns=25`, `max_budget_usd=2` |
+| Running tests is opt-in | `run_test_suite` is allowed and turned on in the server only with `--allow-run` |
+| Structured verdict | `output_format` with a JSON schema: verdict, failed tests with measured value and limit, evidence, likely cause, next step, report path |
+
+The guardrails are plain functions with their own tests; the agent loop is tested with a fake `query`, so CI needs neither the CLI nor a key.
 
 ## Metrics
 

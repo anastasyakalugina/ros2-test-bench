@@ -25,7 +25,7 @@ jobs:
           name: junit-report
           path: results/junit.xml
 
-  mcp-server:
+  python-tools:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,8 +34,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install the MCP server
+      - name: Install the MCP server, the analyst and the agent
         run: pip install -r mcp_server/requirements.txt
 
-      - name: Test the MCP server and the push hook
-        run: python -m pytest mcp_server/tests -q
+      - name: Test the MCP server, the push hook, the analyst and the agent
+        run: python -m pytest mcp_server/tests analyst/tests agent/tests -q
