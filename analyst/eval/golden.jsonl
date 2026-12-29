@@ -1,0 +1,18 @@
+{"id": "g01", "test": "test_rate_within_tolerance", "failure": "AssertionError: rate 5.01 Hz, expected 10.0 Hz +/- 10%", "label": "product_bug"}
+{"id": "g02", "test": "test_values_within_sensor_limits", "failure": "AssertionError: range 4.73 out of limits (min_range 0.02, max_range 4.0)", "label": "product_bug"}
+{"id": "g03", "test": "test_publishes_messages", "failure": "AssertionError: no messages on /range\n[fake_sensor] Traceback: ZeroDivisionError: float division by zero in _tick", "label": "product_bug"}
+{"id": "g04", "test": "test_latency_p95", "failure": "AssertionError: p95 latency 480.3 ms; the timer callback sleeps 0.5 s before publishing", "label": "product_bug"}
+{"id": "g05", "test": "test_values_within_sensor_limits", "failure": "AssertionError: range -0.31 out of limits (min_range 0.02, max_range 4.0)", "label": "product_bug"}
+{"id": "g06", "test": "test_latency_p95", "failure": "AssertionError: p95 latency 21.4 ms", "label": "flaky_timing"}
+{"id": "g07", "test": "test_rate_within_tolerance", "failure": "AssertionError: rate 8.93 Hz, expected 10.0 Hz +/- 10%", "label": "flaky_timing"}
+{"id": "g08", "test": "test_rate_within_tolerance", "failure": "AssertionError: rate 11.08 Hz, expected 10.0 Hz +/- 10%", "label": "flaky_timing"}
+{"id": "g09", "test": "test_latency_p95", "failure": "AssertionError: p95 latency 20.9 ms (CI runner load average 7.8)", "label": "flaky_timing"}
+{"id": "g10", "test": "test_publishes_messages", "failure": "AssertionError: no messages on /range\n[RTPS_TRANSPORT_SHM Error] Failed init_port fastrtps_port7412: open_and_lock_file failed", "label": "environment"}
+{"id": "g11", "test": "test_publishes_messages", "failure": "rclpy._rclpy_pybind11.RCLError: failed to initialize rcl: ROS_DOMAIN_ID is not an integer", "label": "environment"}
+{"id": "g12", "test": "test_frame_id", "failure": "ERROR at setup: OSError: [Errno 28] No space left on device: '/root/.ros/log'", "label": "environment"}
+{"id": "g13", "test": "test_rate_within_tolerance", "failure": "ERROR at setup: docker: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?", "label": "environment"}
+{"id": "g14", "test": "test_rate_check_catches_degraded_sensor", "failure": "AssertionError: degraded sensor at 10.02 Hz passed the rate check (drop_rate parameter was not applied by the fixture)", "label": "test_bug"}
+{"id": "g15", "test": "test_latency_p95", "failure": "ERROR at setup: fixture 'run_sensor' not found", "label": "test_bug"}
+{"id": "g16", "test": "test_rate_within_tolerance", "failure": "TypeError: measured_rate_hz() missing 1 required positional argument: 'times_s'", "label": "test_bug"}
+{"id": "g17", "test": "test_frame_id", "failure": "NameError: name 'FRAME_ID' is not defined", "label": "test_bug"}
+{"id": "g18", "test": "test_rate_within_tolerance", "failure": "AssertionError: rate 10.01 Hz, expected 20.0 Hz +/- 10% (sensor configured for 10 Hz in the same test)", "label": "test_bug"}

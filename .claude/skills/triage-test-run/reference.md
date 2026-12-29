@@ -16,9 +16,9 @@
 | `test_publishes_messages` | no message arrives in 3 s | node crashed, wrong topic name, DDS discovery slower than the 0.5 s warm-up |
 | `test_rate_within_tolerance` | rate outside 9 to 11 Hz | timer period changed, overloaded CPU in CI, messages dropped |
 | `test_latency_p95` | p95 at 20 ms or more | slow executor spin, a loaded CI runner, clock differences between nodes |
-| `test_values_within_sensor_limits` | a value outside the sensor limits | value generator or clamping broken |
+| `test_values_within_sensor_limits` | a value outside the sensor limits, or no messages at all | value generator or clamping broken |
 | `test_frame_id` | frame id is not `range_sensor` | renamed frame, which breaks transforms downstream |
-| `test_rate_check_catches_degraded_sensor` | the degraded sensor passes the rate check | tolerance widened too far, or the expected rate taken from the sensor's own setting, so the check compares the sensor with itself |
+| `test_rate_check_catches_degraded_sensor` | the degraded sensor passes the rate check, or publishes under 3 Hz | tolerance widened too far, or the expected rate taken from the sensor's own setting, so the check compares the sensor with itself |
 
 ## Reading the metrics
 
