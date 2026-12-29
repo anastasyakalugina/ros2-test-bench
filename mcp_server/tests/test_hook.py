@@ -32,6 +32,23 @@ def repo(tmp_path):
     'git push origin +feature:main',
     'git push origin refs/heads/master',
     'make test && git push origin main',
+    'git push origin HEAD',
+    'git push origin @',
+    'git push origin 2>&1',
+    'git push origin main 2>&1 | tail -3',
+    'git push --all origin',
+    'git push origin "refs/heads/*"',
+    'git push origin :',
+    'git push -o ci.skip origin main',
+    '(git push origin main)',
+    'git push origin main&',
+    '/usr/bin/git push origin main',
+    'git -c push.default=current push',
+    "bash -c 'git push origin main'",
+    "bash -lc 'git push origin main'",
+    'git status\ngit push origin main',
+    'git push \\\n  origin main',
+    "echo it's done; git push origin main",
 ])
 def test_pushes_to_main_are_blocked(repo, command):
     path, _ = repo
@@ -50,6 +67,12 @@ def test_a_bare_push_from_main_is_blocked(repo):
     'git push -u origin mcp-server',
     'git status',
     'echo "do not git push origin main"',
+    'git push origin HEAD',
+    'git push origin main:feature',
+    'git push -o ci.skip origin feature 2>&1 | tail -3',
+    "bash -c 'git push origin feature'",
+    'git commit -m push',
+    'git commit -m "docs; git push origin main"',
 ])
 def test_other_commands_pass(repo, command):
     path, git = repo
@@ -61,6 +84,13 @@ def test_a_bare_push_from_a_feature_branch_passes(repo):
     path, git = repo
     git('checkout', '-b', 'feature')
     assert run_hook('git push', path).returncode == 0
+
+
+def test_the_directory_the_push_runs_in_counts(repo, tmp_path_factory):
+    path, _ = repo
+    elsewhere = tmp_path_factory.mktemp('elsewhere')
+    assert run_hook(f'git -C {path} push', elsewhere).returncode == 2
+    assert run_hook(f'cd {path} && git push', elsewhere).returncode == 2
 
 
 def test_other_tools_are_ignored(repo):

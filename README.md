@@ -91,12 +91,12 @@ Claude Code asks once to approve the project's MCP server. Then try `/mcp__ros2-
 The repository also ships Claude Code settings in `.claude/`:
 
 - **skill** `triage-test-run`: the triage procedure. `SKILL.md` stays short; limits and the usual causes of each failure live in `reference.md`, which Claude reads only when it needs them;
-- **PreToolUse hook** `block_push_to_main.py`: Claude can never push to `main` or `master`. A rule in CLAUDE.md is a request; the hook is a guarantee.
+- **PreToolUse hook** `block_push_to_main.py`: stops Claude from pushing to `main` or `master`. A rule in CLAUDE.md is a request; the hook runs on every Bash call. It only reads the command text, so a push hidden in a script gets past it: for a hard guarantee, turn on branch protection on GitHub as well.
 
 ### Test it
 
 ```bash
-make mcp-test      # 38 tests: tools, resources, prompts, progress, HTTP auth, the hook
+make mcp-test      # tools, resources, prompts, progress, HTTP auth, the hook
 make mcp-inspect   # MCP Inspector in the browser (needs Node.js)
 ```
 
