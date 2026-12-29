@@ -1,4 +1,4 @@
-.PHONY: up test down kind kind-test kind-down
+.PHONY: up test down kind kind-test kind-down mcp-install mcp-test mcp-inspect mcp-http
 
 # Sensor, Pushgateway, Prometheus and Grafana in Docker
 up:
@@ -26,3 +26,25 @@ kind-test:
 
 kind-down:
 	kind delete cluster --name ros2-bench
+
+# MCP server: lets Claude read test results and metrics
+# The MCP SDK needs Python 3.11+, and plain python3 on a Mac is often older,
+# so take the first interpreter that is new enough
+mcp-install:
+	@for p in python3 python3.14 python3.13 python3.12 python3.11; do \
+	  if $$p -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then \
+	    echo "using $$p"; exec $$p -m venv --clear .venv; \
+	  fi; \
+	done; echo "Python 3.11 or newer is required" >&2; exit 1
+	.venv/bin/pip install -r mcp_server/requirements.txt
+
+mcp-test:
+	.venv/bin/python -m pytest mcp_server/tests -q
+
+# Opens the MCP Inspector in the browser to call tools by hand (needs Node.js)
+mcp-inspect:
+	npx @modelcontextprotocol/inspector .venv/bin/python -m mcp_server
+
+# Remote mode; needs BENCH_API_KEY, see mcp_server/__main__.py
+mcp-http:
+	.venv/bin/python -m mcp_server --http

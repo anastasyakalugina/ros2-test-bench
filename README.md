@@ -16,7 +16,8 @@ I built it to practise the observability side of QA automation for robotics: tes
 | Grafana | Dashboard "ROS 2 test bench": passed and failed tests, measured rate, p95 latency, test durations, live publish rate. |
 | Docker Compose | Runs everything locally. |
 | Kubernetes (kind) | The same sensor, Pushgateway, Prometheus and a test Job on a local cluster. |
-| GitHub Actions | Builds the image and runs the suite on every push, keeps the JUnit report. |
+| GitHub Actions | Builds the image and runs the suite on every push, keeps the JUnit report; tests the MCP server in a separate job. |
+| MCP server | Lets Claude read results and metrics, run the suite and triage failures (see below). |
 
 ## What the tests check
 
@@ -57,6 +58,57 @@ kubectl -n ros2-test-bench port-forward svc/prometheus 9090:9090
 ```
 
 Query `ros2_test_passed` in Prometheus to see the results of the Job.
+
+## Ask Claude about the bench (MCP server)
+
+`mcp_server/` is an MCP server that gives Claude the same data the dashboard shows. In Claude Code, ask "how did the last run go?" or "why did the rate test fail?" and Claude reads Prometheus and the JUnit report instead of guessing.
+
+| Primitive | Name | Who decides to use it | What it does |
+| --- | --- | --- | --- |
+| tool | `get_last_run_summary` | Claude | passed and failed tests, durations, measured values, how old the run is |
+| tool | `get_live_sensor_rate` | Claude | live publish and drop rate of the node (window 10 to 600 s) |
+| tool | `query_prometheus` | Claude | any read-only PromQL query |
+| tool | `run_test_suite` | Claude, only with `BENCH_ALLOW_RUN=1` | runs the suite in Docker, sends a progress update after every test so the call does not time out |
+| resource | `bench://metrics/catalog` | the app | every metric and what it means |
+| resource | `bench://junit/latest` | the app | the last local JUnit report as a summary |
+| resource template | `bench://tests/{test_name}` | the app | one test's last result |
+| prompt | `triage_last_run` | you | find out why the last run failed, or confirm it is really green |
+| prompt | `pr_test_report` | you | a short test report for a pull request |
+
+Expected failures come back to Claude as `ToolError` messages that say what to do next, for example "Prometheus is not reachable... Start the stack with `make up`".
+
+### Use it in Claude Code
+
+```bash
+make up            # the bench, so there is something to read
+make test
+make mcp-install   # .venv with the MCP SDK, needs Python 3.11+
+claude             # .mcp.json registers the server at project scope
+```
+
+Claude Code asks once to approve the project's MCP server. Then try `/mcp__ros2-test-bench__triage_last_run`.
+
+The repository also ships Claude Code settings in `.claude/`:
+
+- **skill** `triage-test-run`: the triage procedure. `SKILL.md` stays short; limits and the usual causes of each failure live in `reference.md`, which Claude reads only when it needs them;
+- **PreToolUse hook** `block_push_to_main.py`: Claude can never push to `main` or `master`. A rule in CLAUDE.md is a request; the hook is a guarantee.
+
+### Test it
+
+```bash
+make mcp-test      # 38 tests: tools, resources, prompts, progress, HTTP auth, the hook
+make mcp-inspect   # MCP Inspector in the browser (needs Node.js)
+```
+
+The tests talk to the server in-process through the MCP client, with a fake Prometheus, so they need neither Docker nor ROS. CI runs them in a separate job.
+
+### Remote mode
+
+```bash
+BENCH_API_KEY=... BENCH_HOST=0.0.0.0 BENCH_ALLOWED_HOSTS=bench.example.com make mcp-http
+```
+
+Streamable HTTP on `/mcp`, port 8001 by default (`BENCH_PORT`). Every request needs `Authorization: Bearer <key>`; a request without it gets 401. `BENCH_ALLOWED_HOSTS` lists the server's own host names, which protects against DNS rebinding. One shared key fits here because everyone sees the same data; use OAuth if users need their own accounts.
 
 ## Metrics
 
