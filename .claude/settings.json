@@ -9,19 +9,51 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block_push_to_main.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stage-pipeline/run.mjs\" pre-bash",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stage-pipeline/run.mjs\" pre-write",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stage-pipeline/run.mjs\" post-write",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stage-pipeline/run.mjs\" stop",
+            "timeout": 1200
+          }
+        ]
       }
     ]
-  },
-  "extraKnownMarketplaces": {
-    "anastasiia-kit": {
-      "source": {
-        "source": "github",
-        "repo": "anastasyakalugina/stage-pipeline"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "stage-pipeline@anastasiia-kit": true
   },
   "permissions": {
     "ask": [
