@@ -11,5 +11,31 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "anastasiia-kit": {
+      "source": {
+        "source": "github",
+        "repo": "anastasyakalugina/stage-pipeline"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "stage-pipeline@anastasiia-kit": true
+  },
+  "permissions": {
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh api -X PUT:*)",
+      "Bash(gh api -X PATCH:*)",
+      "Bash(gh api -X DELETE:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ]
   }
 }

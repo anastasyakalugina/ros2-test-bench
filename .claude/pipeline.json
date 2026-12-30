@@ -1,0 +1,24 @@
+{
+  "owner": "Anastasiia",
+  "language": "ru",
+  "repo": "anastasyakalugina/ros2-test-bench",
+  "protectedBranches": ["main"],
+  "checks": [".venv/bin/python -m pytest mcp_server/tests analyst/tests agent/tests -q"],
+  "docs": {
+    "progress": "docs/PROGRESS.md",
+    "decisions": "docs/DECISIONS.md",
+    "pipeline": "docs/PIPELINE.md"
+  },
+  "code": {
+    "paths": ["^(agent|analyst|mcp_server|ros2_ws|docker|k8s|prometheus|grafana)/", "^Dockerfile$", "^docker-compose\\.yml$", "^\\.claude/hooks/"],
+    "tests": ["(^|/)test_[^/]+\\.py$", "_test\\.py$", "(^|/)conftest\\.py$", "^analyst/eval/"],
+    "ignore": ["\\.md$", "^docs/"]
+  },
+  "requireTests": true,
+  "needsApproval": [
+    "merging into main",
+    "runs that call the paid Claude API (make ask, make eval, make doctor)",
+    "publishing posts or the repo link",
+    "spending money"
+  ]
+}
