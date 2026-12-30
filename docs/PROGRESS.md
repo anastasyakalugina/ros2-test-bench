@@ -16,7 +16,7 @@ What to check:
 2. Asking Claude to `git push origin main` is refused with a reason.
 3. `/stage-pipeline:pipeline` answers which phase the project is in and proposes the next stage.
 
-## Stage 2 — the orchestrator inside the repo, `/pipeline` on the web · in review
+## Stage 2 — the orchestrator inside the repo, `/pipeline` on the web · accepted 2026-12-30
 
 - [x] skills `pipeline`, `stage-gate`, `handoff`, `release-checklist`, the six roles and the hooks copied into `.claude/` from stage-pipeline 0.1.0: Claude Code on the web didn't install the plugin, so the command wasn't found
 - [x] hooks wired in `.claude/settings.json`; the plugin entries removed so hooks don't run twice
